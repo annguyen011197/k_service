@@ -1,4 +1,4 @@
-package apis
+package app1
 
 import (
 	"github.com/annguyen011197/http_server/internal/apis/validate"
@@ -8,11 +8,17 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-func ProtectedRoute(e *echo.Echo, container *core.Container) {
-	protected := e.Group("/protected")
-	protected.Use(authMiddleware(container.NewUserHandler()))
-	protected.GET("", WithProtected(validate.Validate))
-	protected.POST("/generate-image", WithProtected(func(c echo.Context, user *models.User) error {
+func App1Route(e *echo.Echo, container *core.Container) {
+	userHandler := container.NewUserHandler()
+
+	// Authentication routes
+	e.POST("/register", userHandler.Register)
+	e.POST("/sign-in", userHandler.SignIn)
+
+	app1 := e.Group("/app1")
+	app1.Use(authMiddleware(userHandler))
+	app1.GET("", WithProtected(validate.Validate))
+	app1.POST("/generate-image", WithProtected(func(c echo.Context, user *models.User) error {
 		return validate.GenerateImage(c, *container, user)
 	}))
 }

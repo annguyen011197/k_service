@@ -41,13 +41,3 @@ func (h *TextToImageHandler) GenerateImage(c echo.Context, user *models.User) er
 	})
 	return nil
 }
-
-func BindAndValidate(c echo.Context, req interface{}) error {
-	if err := c.Bind(req); err != nil {
-		return err
-	}
-	if err := c.Validate(req); err != nil {
-		return err
-	}
-	return nil
-}

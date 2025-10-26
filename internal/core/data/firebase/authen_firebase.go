@@ -18,8 +18,8 @@ func NewFirebaseAuthenticator(client *auth.Client) repositories.AuthenticatorRep
 }
 
 // Validate implements interfaces.AuthenticatorValidation.
-func (f *FirebaseAuthenticator) Validate(token string) (*models.Authenticated, error) {
-	authToken, err := f.client.VerifyIDToken(context.Background(), token)
+func (f *FirebaseAuthenticator) Validate(ctx context.Context, token string) (*models.Authenticated, error) {
+	authToken, err := f.client.VerifyIDToken(ctx, token)
 	if err != nil {
 		return nil, err
 	}

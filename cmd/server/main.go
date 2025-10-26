@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	firebase "firebase.google.com/go"
-	"github.com/annguyen011197/http_server/internal/apis"
+	"github.com/annguyen011197/http_server/internal/apis/app1"
 	"github.com/annguyen011197/http_server/internal/core"
 	presentation_models "github.com/annguyen011197/http_server/internal/core/presentation/models"
 	"github.com/go-playground/validator"
@@ -58,9 +58,9 @@ func main() {
 	e.Use(middleware.Logger())
 	e.Use(middleware.CORS())
 
-	apis.ProtectedRoute(e, container)
+	app1.App1Route(e, container)
 
-	if err := e.Start(":8080"); err != nil && err != http.ErrServerClosed {
+	if err := e.Start(":8081"); err != nil && err != http.ErrServerClosed {
 		slog.Error("Failed to start server", "error", err)
 	}
 }

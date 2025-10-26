@@ -12,8 +12,8 @@ import (
 type Container struct {
 	firebaseAuthenticatorRepo repositories.AuthenticatorRepository
 	userRepo                  repositories.UserRepository
-
-	aiRepo repositories.AIRepository
+	aiRepo                    repositories.AIRepository
+	rateLimitRepo             repositories.RateLimitRepository
 }
 
 func NewContainer(
@@ -22,10 +22,12 @@ func NewContainer(
 	firebaseAuthenticatorRepo := app_firebase.NewFirebaseAuthenticator(authClient)
 	userRepo := im.NewIMUserRepository()
 	aiRepo := im.NewMockAIRepository()
+	rateLimitRepo := im.NewIMRateLimitRepository()
 	return &Container{
 		firebaseAuthenticatorRepo: firebaseAuthenticatorRepo,
 		userRepo:                  userRepo,
 		aiRepo:                    aiRepo,
+		rateLimitRepo:             rateLimitRepo,
 	}
 }
 
@@ -41,16 +43,13 @@ func (c *Container) GetAIRepo() repositories.AIRepository {
 	return c.aiRepo
 }
 
-func (c *Container) NewValidateUserUseCase() *usecases.ValidateUserUseCase {
-	return &usecases.ValidateUserUseCase{
-		AuthenticatorRepo: c.firebaseAuthenticatorRepo,
-		UserRepo:          c.userRepo,
-	}
+func (c *Container) NewUserUseCase() usecases.UserUseCase {
+	return usecases.NewUserUseCase(c.GetUserRepo(), c.GetFirebaseAuthenticatorRepo())
 }
 
 func (c *Container) NewUserHandler() *http.UserHandler {
 	return http.NewUserHandler(
-		*c.NewValidateUserUseCase(),
+		c.NewUserUseCase(),
 	)
 }
 
@@ -58,4 +57,11 @@ func (c *Container) NewTextToImageHandler() *http.TextToImageHandler {
 	return http.NewTextToImageHandler(
 		c.aiRepo,
 	)
+}
+
+func (c *Container) NewValidateRateLimitUseCase() *usecases.ValidateRateLimitUseCase {
+	return &usecases.ValidateRateLimitUseCase{
+		RateLimitRepo: c.rateLimitRepo,
+		UserRepo:      c.userRepo,
+	}
 }

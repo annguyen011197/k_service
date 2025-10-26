@@ -1,68 +1,65 @@
 package im
 
 import (
-	"encoding/json"
-	"fmt"
-	"os"
+	"context"
 
 	models "github.com/annguyen011197/http_server/internal/core/domain/entities"
 	"github.com/annguyen011197/http_server/internal/core/domain/repositories"
+	"github.com/annguyen011197/http_server/internal/core/domain/service"
 )
 
 type IMUserRepository struct {
-	users map[string]*models.User
+	service service.IMUserDBService
 }
 
 func NewIMUserRepository() repositories.UserRepository {
-	mapUser, err := LoadFromJSON("./internal/core/data/im/users.json")
-	if err != nil {
-		fmt.Println("Error loading users from JSON:", err)
-	}
 	return &IMUserRepository{
-		users: mapUser,
+		service: service.IMUserDBService{},
 	}
 }
 
-func (r *IMUserRepository) FindOrCreate(auth *models.Authenticated) (*models.User, error) {
-	if user, exists := r.users[auth.ID]; exists {
-		return user, nil
+func NewIMRateLimitRepository() repositories.RateLimitRepository {
+	return &IMUserRepository{
+		service: service.IMUserDBService{},
 	}
-	newUser := &models.User{
-		ID:    auth.ID,
-		Name:  auth.Name,
-		Email: auth.Email,
-	}
-	r.users[auth.ID] = newUser
-	err := SaveToJSON("./internal/core/data/im/users.json", r.users)
-	if err != nil {
-		return nil, err
-	}
-	return newUser, nil
 }
 
-func LoadFromJSON(filePath string) (map[string]*models.User, error) {
-	jsonData, err := os.ReadFile(filePath)
-	if err != nil {
-		return map[string]*models.User{}, err
+func NewIMSubscriptionRepository() repositories.SubscriptionRepository {
+	return &IMUserRepository{
+		service: service.IMUserDBService{},
 	}
-	var loadedUsers map[string]*models.User
-	err = json.Unmarshal(jsonData, &loadedUsers)
-	if err != nil {
-		return map[string]*models.User{}, err
-	}
-	return loadedUsers, nil
 }
 
-func SaveToJSON(filePath string, users map[string]*models.User) error {
-	jsonData, err := json.MarshalIndent(users, "", "  ")
-	if err != nil {
-		return fmt.Errorf("failed to marshal users to JSON: %w", err)
-	}
+func (r *IMUserRepository) FindOrCreate(ctx context.Context, auth *models.Authenticated) (*models.User, error) {
+	return r.service.FindOrCreate(auth)
+}
 
-	err = os.WriteFile(filePath, jsonData, 0644)
-	if err != nil {
-		return fmt.Errorf("failed to write users to JSON file: %w", err)
+func (r *IMUserRepository) FindByEmail(ctx context.Context, email string) (*models.User, error) {
+	panic("Not implemented")
+}
+
+func (r *IMUserRepository) Create(ctx context.Context, email string, password string, name string) (*models.User, error) {
+	panic("Not implemented")
+}
+
+// CheckRateLimit implements repositories.RateLimitRepository.
+func (r *IMUserRepository) CheckRateLimit(user models.User, function string) (bool, error) {
+	userLimit, error := r.service.GetRateLimit(user, function)
+	if error != nil {
+		return false, error
 	}
-	fmt.Println("Users saved to", filePath)
-	return nil
+	return userLimit.Remaining > 0, nil
+}
+
+func (r *IMUserRepository) UpdateRateLimit(user models.User, function string, newLimit int) error {
+	return r.service.UpdateRateLimit(user, function, newLimit)
+}
+
+func (r *IMUserRepository) CreateRateLimit(user models.User, function string) error {
+	return r.service.CreateRateLimit(user, function)
+}
+
+// GetSubscription implements repositories.SubscriptionRepository.
+func (r *IMUserRepository) GetSubscription(userID string) (*models.UserSubscription, error) {
+	return r.service.GetUserSubscription(userID)
 }

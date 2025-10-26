@@ -1,0 +1,12 @@
+{
+  "premium": {
+    "id": "premium",
+    "name": "Premium",
+    "rate_limits": {
+      "generate-image": {
+        "limit": 10,
+        "window_sec": 86400
+      }
+    }
+  }
+}

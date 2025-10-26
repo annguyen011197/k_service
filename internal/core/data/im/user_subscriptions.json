@@ -1,0 +1,8 @@
+{
+  "test_user": {
+    "user_id": "test_user",
+    "plan_id": "premium",
+    "start_date": "2025-10-12T00:00:00Z",
+    "end_date": "2026-10-12T00:00:00Z"
+  }
+}
